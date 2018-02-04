@@ -1,0 +1,18 @@
+Welcome to the python-data-dumps wiki!
+1、数据诊断的目的
+  了解特征的分布、缺失和异常等情况（样本、均值、中位数、众数、众数比例）
+  统计指标可直接用于数据预处理
+2、依赖包介绍
+   Numpy
+   Pandas
+   Scipy
+   依赖包的导入：
+  #-*-coding:utf-8-*-  （编码问题）
+  from _future_ import division
+  import pandas as pd
+  import numpy as np
+  from scipy import stats  (导入scipy包中的stats函数)
+3、数据获取与读取
+  数据获取：Kaggle（用户行为特征，满意不满意用户）
+  数据读取：数据链接：https://www.kaggle.com/c/santander-customer-satisfaction
+

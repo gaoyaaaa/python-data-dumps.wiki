@@ -13,6 +13,17 @@ Welcome to the python-data-dumps wiki!
   import numpy as np
   from scipy import stats  (导入scipy包中的stats函数)
 3、数据获取与读取
-  数据获取：Kaggle（用户行为特征，满意不满意用户）
+  数据获取：Kaggle（用户行为特征，找出不满意用户）
   数据读取：数据链接：https://www.kaggle.com/c/santander-customer-satisfaction
+  数据读取代码：
+  ##O.Read Data##
+  df = pd.read_csv("./data/train.csv")  #把csv文件读取到python内存中
+  label = df['TARGET']                  #把target特征选出来，因变量
+  df = df.drop(['ID','TARGET'],axis=1)  #把不需要的特征删除，axis=1表示对列操作，自变量
+4、统计指标介绍
+  均值、中位数、最大值、最小值等
+  计数类
+  缺失值、方差等
+  分位点/值的频数等
+5、基本描述统计
 

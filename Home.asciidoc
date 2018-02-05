@@ -54,4 +54,162 @@ Welcome to the python-data-dumps wiki!
    df_mode_count = df.iloc[:,0:3].apply(lambda x :stats.mode(x[~np.isin(x,missSet)])[1][0])
    df_mode_perct = df_mode_count/df.shape[0]    #df.shape(0)返回样本的数量,df.shape返回行数df.shape[0]和列数df.shape[1]
 最大值/最小值
-   #（8）
+   #（8）Min Values#
+   np.min(df.iloc[:,0])
+   df.iloc[:,0][~np.isin(df.iloc[:,0],missSet)]   #去除缺失值
+   np.min(df.iloc[:,0][~np.isin(df.iloc[:,0],missSet)])  #去除缺失值进行最小值计算
+   df_min = df.iloc[:,0:3].apply(lambda x :np.min(x[~np.isin(x,missSet)]))
+   #(9)Max Values#
+   np.max(df.iloc[:,0])
+   df.iloc[:,0][~np.isin(df.iloc[:,0],missSet)]   #去除缺失值
+   np.max(df.iloc[:,0][~np.isin(df.iloc[:,0],missSet)])  #去除缺失值进行最大值计算
+   df_max = df.iloc[:,0:3].apply(lambda x :np.max(x[~np.isin(x,missSet)]))
+分位点
+   #（10）Quantile values
+   np.percentile(df.iloc[:,0],(1,5,25,50,75,95,99))  #np.percentile(x,y)2个参数，x表示数据本身，y表示分位点
+   df.iloc[:,0][~np.isin(df.iloc[:,0],missSet)]  #去除缺失值
+   np.percentile(df.iloc[:,0][~np.isin(df.iloc[:,0],missSet)],(1,5,25,50,75,95,99))  #去除缺失值后进行分位点的计算
+   此处分位点返回的是数组，不是一个值，没法用apply对每一列进行遍历
+解决办法：字典
+   json_quantile = {}    #定义空字典
+   for i,name in enumerate(df.iloc[:,0:3].columns):  #遍历名字，enumerate表示把名字和序号取出来
+       print('the {} columns:{}').fromat(i,name)     #打印名字
+       json_quantile[name] = np.percentile(df[name][~np.isin(df[name],missSet)],(1,5,25,50,75,95,99)) 
+         #把名字作为字典的key
+   df_quantile = pd.DataFrame(json_quantile)[df.iloc[:,o:3].columns].T #按照原始的列排序后进行转置，[df.iloc[:,o:3].columns]指定名字
+
+频数
+   #（11）Frequent Values
+   df.iloc[:,0].value_counts().iloc[0:5,]
+   df.iloc[:,0][~np.isin(df.iloc[:,0],missSet)]   #去除缺失值
+   df.iloc[:,0][~np.isin(df.iloc[:,0],missSet)].value_counts().iloc[0:5,]   #去除缺失值后进行频数的统计
+遍历多列，同样不能进行apply函数，因为返回的是数组且要进行判断（<=5），利用字典
+   json_fre_name = {}
+   json_fre_count = {}
+   
+   def fill_fre_top_5(x):
+       if(len(x)) <=5:
+          new_array = np.full(5,np.nan)
+          new_array[0:len(x)] = x
+          return new_array
+
+    df['ind_var1_0'].value_counts()
+    df['imp_sal_var16_ulti'].value_counts()
+  
+    for i,name in enumerate(df[['ind_var1_0','imp_sal_var16_ulti']].columns):
+        ##1.Index Name
+        index_name = df[name][~np.isin(df[name],missSet)].value_counts().iloc[0:5,].index.values
+        ##1.1 If the length of array is less than 5
+        index_name = fill_fre_top_5(index_name)
+        json_fre_name[name] = index_name
+        
+        ##2.Value Count
+        values_count =  df[name][~np.isin(df[name],missSet)].value_counts().iloc[0:5,].values
+        ##2.1 If the length of array is less than 5
+        values_count = fill_fre_top_5(values_count)
+      
+        json_fre_count[name] = values_count
+  
+  df_fre_name =pd.DataFrame(json_fre_name)[df[['ind_var1_0','imp_sal_var16_ulti']].columns].T
+  df_fre_count =pd.DataFrame(json_fre_count)[df[['ind_var1_0','imp_sal_var16_ulti']].columns].T
+  
+  df_fre = pd.concat([df_fre_name,df_fre_count],axis=1)   #作列的合并
+
+缺失值
+   #（12）Miss Values
+    np.sum(np.isin(df.iloc[:,0],missSet)) #统计缺失值
+    df_miss = df.iloc[:,0:3].apply(lambda x :np.sum(np.isin(x,missSet))) #遍历每一列缺失值的情况
+
+5、诊断工具整合与测试
+整合示例：
+   def fill_fre_top_5(x):
+       if(len(x)) <=5:
+          new_array = np.full(5,np.nan)
+          new_array[0:len(x)] = x
+          return new_array
+
+   def eda_analysis(missSet = [np.nan,9999999999,-999999],df = None):   #函数的参数，可以先默认具体值，也可以默认为空
+       ##1.Count
+       count_un = df.apply(lambda x: len(x.unique()))
+       count_un = count_un.to_frame('count')
+
+       ##2.Count Zero
+       count_zero = df.apply(lambda x:np.sum(x==0))
+       count_zero = count_zero.to_frame('count_zero')
+    
+       ##3.Mean
+       df_mean = df.apply(lambda x:np.mean(x[~np.isin(x,missSet)]))
+       df_mean = df_mean.to_frame('df_mean')
+
+       ##4.Median
+       df_median = df.apply(lambda x:np.median(x[~np.isin(x,missSet)]))
+       df_median = df_median.to_frame('df_median')
+       
+       ##5.Mode
+       df_mode = df.apply(lambda x:stats.mode(x[~np.isin(x,missSet)])[0][0])
+       df_mode = df_mode.to_frame('df_mode')
+
+       ##6.Mode percentage
+       df_mode_count = df.apply(lambda x:stats.mode(x[~np.isin(x,missSet)])[1][0])
+       df_mode_count = df_mode_count.to_frame('df_mode_count')
+       df_mode_perct = df_mode_count/df.shape(0)
+       df_mode_perct = df_mode_perct.to_frame('df_mode_perct')
+
+       ##7.Min
+       df_min = df.apply(lambda x:np.min(x[~np.isin(x,missSet)]))
+       df_min = df_min.to_frame('df_min')
+      
+       ##8.Max
+       df_max = df.apply(lambda x:np.max(x[~np.isin(x,missSet)]))
+       df_max = df_max.to_frame('df_max')
+
+       ##9.quentile
+   json_quantile = {}   
+   for i,name in enumerate(df.columns): 
+       json_quantile[name] = np.percentile(df[name][~np.isin(df[name],missSet)],(1,5,25,50,75,95,99)) 
+   df_quantile = pd.DataFrame(json_quantile)[df.columns].T 
+   df_quantile.columns = ['quan1','quan05','quan25','quan50','quan75','quan95','quan99']
+
+       ##10.frequence
+    json_fre_name = {}
+    json_fre_count = {}
+   
+    for i,name in enumerate(df.columns):
+        ##1.Index Name
+        index_name = df[name][~np.isin(df[name],missSet)].value_counts().iloc[0:5,].index.values
+        ##1.1 If the length of array is less than 5
+        index_name = fill_fre_top_5(index_name)
+        json_fre_name[name] = index_name
+        
+        ##2.Value Count
+        values_count =  df[name][~np.isin(df[name],missSet)].value_counts().iloc[0:5,].values
+        ##2.1 If the length of array is less than 5
+        values_count = fill_fre_top_5(values_count)
+      
+        json_fre_count[name] = values_count
+  
+  df_fre_name =pd.DataFrame(json_fre_name)[df.columns].T
+  df_fre_count =pd.DataFrame(json_fre_count)[df.columns].T
+  
+  df_fre = pd.concat([df_fre_name,df_fre_count],axis=1) 
+  df.fre.columns = ['value1','value2','value3','value4','value5']
+
+  ##11.Miss Value Count
+  df_miss = df.apply(lambda x :np.sum(x[np.isin(x,missSet)]))
+  df_miss = df_miss.to_frame('freq_miss')
+
+  #####12.Combine All Informations#####
+  df_eda_summary = pd.concat(
+[count_un,count_zero,df_mean,df_median,df_mode,df_mode_count,df_mode_perct,df_min,df_max,df_fre,df_miss],
+axis=1)
+  return df_eda_summary
+
+6、工具测试——效率和时间
+   from wrap_up import *
+   from wrap_up_cal_time import eda_analysis_cal_time
+   from wrap_up_vl import eda_analysis_vl
+   import timeit
+   start = timeit.default_time()  #开始时间
+   df_eda_summary = eda_analysis(missSet = [np.nan,9999999999,-999999],df = df.iloc[:,0:3]) #函数
+   print "EDA Running Time: {0,2f} seconds".format(timeit.defalt_time()-start)  #总时间
+ 明细时间，可以在函数中的每一个小模块中计算所需要的时间

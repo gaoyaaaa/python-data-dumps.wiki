@@ -211,5 +211,5 @@ axis=1)
    import timeit
    start = timeit.default_time()  #开始时间
    df_eda_summary = eda_analysis(missSet = [np.nan,9999999999,-999999],df = df.iloc[:,0:3]) #函数
-   print "EDA Running Time: {0,2f} seconds".format(timeit.defalt_time()-start)  #总时间
+   print "EDA Running Time: {0:.2f} seconds".format(timeit.defalt_time()-start)  #总时间
  明细时间，可以在函数中的每一个小模块中计算所需要的时间

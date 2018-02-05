@@ -26,4 +26,32 @@ Welcome to the python-data-dumps wiki!
   缺失值、方差等
   分位点/值的频数等
 5、基本描述统计
-
+统计指标示例——计数类
+   ##1.Basic Analusis##
+   #(1)Missing Value
+   missSet = [np.nan,999999999,-999999]                           #定义缺失值，np.nan是Numpy包中的定义缺失值函数,把在区间的数定义为缺失值。
+   #(2)Count distinct#
+   len(df.iloc[:,0].unique())                                      #len()函数，计数得到一个值，得到某一列有多少唯一值
+   count_un = df.iloc[:.0:3].apply(lambda x:len(x.unique()))       #apply遍历每一列，进行唯一值计算
+   #(3)Zero Values#
+   np.sum(df.iloc[:,0]==0)                                      #寻找一列有多少值为0，true为1，false为0，加总
+   count_zero = df.iloc[:,0:3].apply(lambda x:np.sum(x == 0))   #apply遍历每一列，同时对多列进行操作
+统计指标示例——均值/中位数
+   #（4）Mean Values
+   np.mean(df.iloc[:,0])          #没有去除缺失值之前的均值
+   df.icol[:,0][~np.isin(df.iloc[:,0],missSet)]  #去除缺失值,np.isin（x,y）对x的特征看一下是否满足y的特征，true or false，返回存在（true）的位置，~取反操作，去除满足的位置，即去除了缺失值。
+   np.mean(df.iloc[:,0][~np.isin(df.iloc[:,0],missSet)])  #去除缺失值后进行均值计算
+   df_mean = df.iloc[:,0:3].apply(lambda x:np.mean(x[~np.isin(x,missSet)]))
+   #(5)Median Values#
+   np.median(df.iloc[:,0])  #没有去除缺失值之前的中位数
+   df.iloc[:,0][~np.isin(df.iloc[:,0],missSet)]   #去除缺失值
+   np.median(df.iloc[:,0][~np.isin(df.iloc[:,0],missSet)])  #去除缺失值后进行计算
+   df_median = df.iloc[:,0:3].apply(lambda x :np.median(x[~np.isin(x,missSet)]))
+众数
+   #（6）Mode Value#
+   df_mode = df.iloc[:,0:3].apply(lambda x :stats.mode(x[~np.isin(x,missSet)])[0][0])  #stats.mode返回2个值，一个表示众数值[0][0]，一个是众数的频率[1][0]
+   #(7)Mode Percentage#
+   df_mode_count = df.iloc[:,0:3].apply(lambda x :stats.mode(x[~np.isin(x,missSet)])[1][0])
+   df_mode_perct = df_mode_count/df.shape[0]    #df.shape(0)返回样本的数量,df.shape返回行数df.shape[0]和列数df.shape[1]
+最大值/最小值
+   #（8）
